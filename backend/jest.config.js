@@ -5,5 +5,4 @@ module.exports = {
   setupFiles: ['./tests/setup-env.js'],
   testMatch: ['**/tests/**/*.test.js'],
   forceExit: true,
-  runInBand: true,
 };
