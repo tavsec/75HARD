@@ -2,11 +2,13 @@ import { createContext, useContext, useReducer, useCallback } from 'react';
 
 const AuthContext = createContext(null);
 
-const initialState = {
-  user: JSON.parse(localStorage.getItem('75hard_user') || 'null'),
-  accessToken: localStorage.getItem('75hard_access') || null,
-  refreshToken: localStorage.getItem('75hard_refresh') || null,
-};
+function getInitialState() {
+  return {
+    user: JSON.parse(localStorage.getItem('75hard_user') || 'null'),
+    accessToken: localStorage.getItem('75hard_access') || null,
+    refreshToken: localStorage.getItem('75hard_refresh') || null,
+  };
+}
 
 function reducer(state, action) {
   switch (action.type) {
@@ -34,7 +36,7 @@ function reducer(state, action) {
 }
 
 export function AuthProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [state, dispatch] = useReducer(reducer, null, getInitialState);
   const login = useCallback((user, accessToken, refreshToken) =>
     dispatch({ type: 'LOGIN', user, accessToken, refreshToken }), []);
   const logout = useCallback(() => dispatch({ type: 'LOGOUT' }), []);
