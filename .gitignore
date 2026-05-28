@@ -1,1 +1,27 @@
+# Dependencies
+**/node_modules/
+
+# Build output
+frontend/dist/
+
+# Runtime data (SQLite database + uploaded photos)
+data/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Secrets
 k8s/secret.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Claude
+.claude/settings.local.json
