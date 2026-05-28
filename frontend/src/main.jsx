@@ -4,5 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import './globals.css';
 import App from './App';
 createRoot(document.getElementById('root')).render(
-  <StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>
+  <StrictMode>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <App />
+    </BrowserRouter>
+  </StrictMode>
 );

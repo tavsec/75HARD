@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { useAttempt } from '../hooks/useActiveAttempt.js';
 import { useDay } from '../hooks/useDay.js';
+import { startNew } from '../api/attempts.js';
 import { useResponsive } from '../hooks/useResponsive.js';
 import { getBonusTasks, addBonusTask, deleteBonusTask } from '../api/bonusTasks.js';
 import { getDays } from '../api/days.js';
@@ -18,6 +19,7 @@ import CovenantBanner from '../components/CovenantBanner.jsx';
 import BonusBlock from '../components/BonusBlock.jsx';
 import NotesBlock from '../components/NotesBlock.jsx';
 import StreakGrid from '../components/StreakGrid.jsx';
+import PhotoImg from '../components/PhotoImg.jsx';
 
 const TASK_DEFS = [
   { id: 'workout1', label: 'Workout 1', sub: '45 min', kind: 'binary' },
@@ -36,7 +38,7 @@ export default function TodayScreen() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const accent = user?.accent || '#22C55E';
-  const { attempt } = useAttempt();
+  const { attempt, loading: attemptLoading, setAttempt } = useAttempt();
   const { isMobile } = useResponsive();
 
   const dayNumber = attempt ? getDayNumber(attempt.start_date) : 1;
@@ -45,6 +47,7 @@ export default function TodayScreen() {
   const [allDays, setAllDays] = useState([]);
   const [bonusTasks, setBonusTasks] = useState([]);
   const [bonusDraft, setBonusDraft] = useState('');
+  const [notesValue, setNotesValue] = useState('');
   const notesTimer = useRef(null);
 
   useEffect(() => { load(); }, [load]);
@@ -54,12 +57,15 @@ export default function TodayScreen() {
   useEffect(() => {
     getDays().then(days => setAllDays(days || [])).catch(console.error);
   }, []);
+  // Sync local notes state when the day loads or changes (e.g. navigating days)
+  useEffect(() => { setNotesValue(day?.notes || ''); }, [day?.id]);
 
   const handleToggle = (id) => updateDay({ [id]: day?.[id] ? 0 : 1 });
   const handleWaterInc = () => updateDay({ water_cups: Math.min(32, (day?.water_cups || 0) + 1) });
   const handleWaterDec = () => updateDay({ water_cups: Math.max(0, (day?.water_cups || 0) - 1) });
   const handlePhoto = (e) => { if (e.target.files?.[0]) uploadDayPhoto(e.target.files[0]); };
   const handleNotes = useCallback((val) => {
+    setNotesValue(val);
     clearTimeout(notesTimer.current);
     notesTimer.current = setTimeout(() => updateDay({ notes: val }), 800);
   }, [updateDay]);
@@ -83,6 +89,34 @@ export default function TodayScreen() {
 
   const handleNavDesktop = (key) => navigate(`/${key}`);
   const handleNavMobile = (key) => navigate(`/${key}`);
+
+  if (attemptLoading) {
+    return (
+      <div style={{ background: '#0a0a09', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'JetBrains Mono', monospace", color: '#6b6b66', fontSize: 12 }}>
+        LOADING…
+      </div>
+    );
+  }
+
+  if (!attempt) {
+    return (
+      <div style={{ background: '#0a0a09', color: '#f4f1ea', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter Tight', system-ui, sans-serif" }}>
+        <div style={{ textAlign: 'center', maxWidth: 480, padding: '0 24px' }}>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, letterSpacing: '0.2em', color: '#6b6b66', marginBottom: 24, textTransform: 'uppercase' }}>75 days · no exceptions</div>
+          <div style={{ fontSize: 56, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 0.9, marginBottom: 32 }}>Ready to<br />start?</div>
+          <div style={{ fontSize: 15, color: '#a8a59b', lineHeight: 1.6, marginBottom: 48 }}>
+            Two 45-min workouts. Follow your diet. Drink a gallon of water. Read 10 pages. Take a progress photo. Every day. Miss one — start over.
+          </div>
+          <button
+            onClick={async () => { const a = await startNew(); setAttempt(a); }}
+            style={{ padding: '18px 48px', background: accent, color: '#0a0a09', border: 'none', fontFamily: "'JetBrains Mono', monospace", fontSize: 13, letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer', fontWeight: 700 }}
+          >
+            Start Day 01
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const taskListEl = (compact) => (
     <div style={{ border: '1px solid #1a1a18', background: '#0d0d0c' }}>
@@ -124,7 +158,7 @@ export default function TodayScreen() {
             accent={accent} doneCount={bonusDoneCount} />
         </div>
         <div style={{ padding: '0 24px 24px' }}>
-          <NotesBlock value={d.notes || ''} onChange={handleNotes} accent={accent} />
+          <NotesBlock value={notesValue} onChange={handleNotes} accent={accent} />
         </div>
         <div style={{ padding: '0 24px 32px' }}>
           <StreakGrid days={streakDays} currentDay={dayNumber} isMobile accent={accent} />
@@ -156,7 +190,7 @@ export default function TodayScreen() {
             onRemove={async (id) => { await deleteBonusTask(id); setBonusTasks(prev => prev.filter(t => t.id !== id)); }}
             accent={accent} doneCount={bonusDoneCount} />
           <div style={{ height: 32 }} />
-          <NotesBlock value={d.notes || ''} onChange={handleNotes} accent={accent} />
+          <NotesBlock value={notesValue} onChange={handleNotes} accent={accent} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
           <StreakGrid days={streakDays} currentDay={dayNumber} accent={accent} />
@@ -165,7 +199,10 @@ export default function TodayScreen() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 6 }}>
               {allDays.slice(-6).reverse().map(dd => (
                 <div key={dd.day_number} style={{ aspectRatio: '3/4', background: 'linear-gradient(135deg, #141413, #1a1a18)', border: '1px solid #1a1a18', position: 'relative', overflow: 'hidden' }}>
-                  <div style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(45deg, transparent 0 8px, rgba(255,255,255,0.02) 8px 9px)' }} />
+                  {dd.photo_path
+                    ? <PhotoImg path={dd.photo_path} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+                    : <div style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(45deg, transparent 0 8px, rgba(255,255,255,0.02) 8px 9px)' }} />
+                  }
                   <div style={{ position: 'absolute', bottom: 6, left: 8, fontFamily: "'JetBrains Mono', monospace", fontSize: 9, color: '#6b6b66', letterSpacing: '0.08em' }}>D{String(dd.day_number).padStart(2, '0')}</div>
                 </div>
               ))}

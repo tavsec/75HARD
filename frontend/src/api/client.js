@@ -11,7 +11,10 @@ async function apiFetch(path, options = {}) {
 
   if (res.status === 401 && !options._retry) {
     const refreshToken = localStorage.getItem('75hard_refresh');
-    if (!refreshToken) { window.location.href = '/login'; throw new Error('Unauthenticated'); }
+    if (!refreshToken) {
+      if (window.location.pathname !== '/login') window.location.href = '/login';
+      throw new Error('Unauthenticated');
+    }
     if (isRefreshing) {
       return new Promise((resolve, reject) => refreshQueue.push({ resolve, reject }))
         .then(() => apiFetch(path, { ...options, _retry: true }));
@@ -34,7 +37,7 @@ async function apiFetch(path, options = {}) {
       refreshQueue.forEach(p => p.reject());
       refreshQueue = [];
       localStorage.clear();
-      window.location.href = '/login';
+      if (window.location.pathname !== '/login') window.location.href = '/login';
       throw new Error('Session expired');
     } finally { isRefreshing = false; }
   }

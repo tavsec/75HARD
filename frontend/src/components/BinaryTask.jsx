@@ -7,7 +7,7 @@ export default function BinaryTask({ task, checked, onToggle, accent }) {
       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
       <CheckGlyph checked={checked} accent={accent} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-0.01em', color: checked ? '#6b6b66' : '#f4f1ea', textDecoration: checked ? 'line-through' : 'none', textDecorationColor: '#3a3a37' }}>{task.label}</div>
+        <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: '-0.01em', color: checked ? '#6b6b66' : '#f4f1ea', textDecorationLine: checked ? 'line-through' : 'none', textDecorationColor: '#3a3a37' }}>{task.label}</div>
         <div style={{ fontSize: 12, fontFamily: "'JetBrains Mono', monospace", color: '#6b6b66', marginTop: 2, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{task.sub?.toUpperCase()}</div>
       </div>
     </button>

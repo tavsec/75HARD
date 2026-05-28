@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import apiFetch from '../api/client';
 import useActiveAttempt from '../hooks/useActiveAttempt';
 import { useResponsive } from '../hooks/useResponsive';
@@ -8,38 +8,10 @@ import MobileTabBar from '../components/MobileTabBar';
 import PageHeader from '../components/PageHeader';
 import Pill from '../components/Pill';
 import { useAuth } from '../hooks/useAuth';
+import PhotoImg from '../components/PhotoImg';
 
 const ACCENT = '#22C55E';
 function getAccent(user) { return user?.accent || ACCENT; }
-
-function PhotoImg({ path, style, alt = '' }) {
-  const [src, setSrc] = useState(null);
-  const urlRef = useRef(null);
-
-  useEffect(() => {
-    if (!path) return;
-    const token = localStorage.getItem('75hard_access');
-    fetch(`/api/photos/${path}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.ok ? r.blob() : null)
-      .then(blob => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        urlRef.current = url;
-        setSrc(url);
-      })
-      .catch(() => {});
-    return () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); };
-  }, [path]);
-
-  if (!src) {
-    return (
-      <div style={{ ...style, background: '#141413', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: '#3a3a37' }}>
-        {path ? '…' : ''}
-      </div>
-    );
-  }
-  return <img src={src} alt={alt} style={{ ...style, objectFit: 'cover', display: 'block' }} />;
-}
 
 function PlaceholderTile({ dayNum, style }) {
   return (

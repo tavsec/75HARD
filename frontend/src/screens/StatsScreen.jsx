@@ -38,11 +38,13 @@ function WaterTrendChart({ data, accent }) {
   if (!data?.length) return null;
   const W = 540, H = 180, padL = 32, padR = 8, padT = 12, padB = 24;
   const max = 20;
-  const x = i => padL + (i / (data.length - 1)) * (W - padL - padR);
+  const span = data.length > 1 ? data.length - 1 : 1;
+  const x = i => padL + (i / span) * (W - padL - padR);
   const y = v => padT + (1 - v / max) * (H - padT - padB);
   const points = data.map((v, i) => `${x(i)},${y(v)}`).join(' ');
   const areaPoints = `${padL},${H - padB} ${points} ${x(data.length - 1)},${H - padB}`;
   const gridVals = [0, 4, 8, 12, 16];
+  const xLabelIndices = [...new Set([0, Math.floor(data.length / 4), Math.floor(data.length / 2), Math.floor(3 * data.length / 4), data.length - 1])];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
       {gridVals.map(v => (
@@ -55,7 +57,7 @@ function WaterTrendChart({ data, accent }) {
       <polygon points={areaPoints} fill={accent} opacity="0.12" />
       <polyline points={points} fill="none" stroke={accent} strokeWidth="2" strokeLinejoin="round" />
       {data.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="2" fill="#0a0a09" stroke={accent} strokeWidth="1.5" />)}
-      {[0, Math.floor(data.length / 4), Math.floor(data.length / 2), Math.floor(3 * data.length / 4), data.length - 1].map(i => (
+      {xLabelIndices.map(i => (
         <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fill="#6b6b66" fontSize="9" fontFamily="'JetBrains Mono', monospace">D{String(i + 1).padStart(2, '0')}</text>
       ))}
     </svg>
@@ -82,7 +84,7 @@ function ReadingChart({ data, accent }) {
         const xPos = padL + i * ((W - padL - padR) / data.length) + ((W - padL - padR) / data.length - bw) / 2;
         return <rect key={i} x={xPos} y={H - padB - h} width={bw} height={h} fill={v >= 10 ? accent : '#3a3a37'} />;
       })}
-      {[0, Math.floor(data.length / 4), Math.floor(data.length / 2), Math.floor(3 * data.length / 4), data.length - 1].map(i => (
+      {[...new Set([0, Math.floor(data.length / 4), Math.floor(data.length / 2), Math.floor(3 * data.length / 4), data.length - 1])].map(i => (
         <text key={i} x={padL + i * ((W - padL - padR) / data.length) + (W - padL - padR) / data.length / 2} y={H - 6} textAnchor="middle" fill="#6b6b66" fontSize="9" fontFamily="'JetBrains Mono', monospace">D{String(i + 1).padStart(2, '0')}</text>
       ))}
     </svg>

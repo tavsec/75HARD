@@ -1,3 +1,5 @@
+import { useNavigate } from 'react-router-dom';
+
 const NAV_ITEMS = [
   { key: 'today', label: 'Today' },
   { key: 'grid', label: 'The Grid' },
@@ -6,7 +8,8 @@ const NAV_ITEMS = [
   { key: 'stats', label: 'Stats' },
 ];
 
-export default function Sidebar({ active, accent, onNavigate }) {
+export default function Sidebar({ active, accent }) {
+  const navigate = useNavigate();
   return (
     <div style={{ width: 220, borderRight: '1px solid #1a1a18', padding: '32px 24px', display: 'flex', flexDirection: 'column', gap: 32, flexShrink: 0, alignSelf: 'stretch' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -17,7 +20,7 @@ export default function Sidebar({ active, accent, onNavigate }) {
         {NAV_ITEMS.map(({ key, label }) => {
           const isActive = key === active;
           return (
-            <div key={key} onClick={() => onNavigate(key)} style={{ padding: '10px 14px', fontFamily: "'JetBrains Mono', monospace", fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: isActive ? '#f4f1ea' : '#6b6b66', background: isActive ? '#141413' : 'transparent', borderLeft: isActive ? `2px solid ${accent}` : '2px solid transparent', cursor: 'pointer' }}>
+            <div key={key} onClick={() => navigate(`/${key}`)} style={{ padding: '10px 14px', fontFamily: "'JetBrains Mono', monospace", fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: isActive ? '#f4f1ea' : '#6b6b66', background: isActive ? '#141413' : 'transparent', borderLeft: isActive ? `2px solid ${accent}` : '2px solid transparent', cursor: 'pointer' }}>
               {label.toUpperCase()}
             </div>
           );
