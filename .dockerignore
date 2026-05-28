@@ -1,0 +1,11 @@
+node_modules
+*/node_modules
+.git
+.github
+*.md
+docs/
+k8s/
+data/
+frontend/dist
+.env
+.env.*
