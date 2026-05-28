@@ -18,12 +18,14 @@ export default defineConfig({
         theme_color: '#0a0a09',
         orientation: 'portrait',
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
-        navigateFallback: 'index.html',
+        navigateFallback: '/index.html',
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -31,6 +33,7 @@ export default defineConfig({
             options: {
               cacheName: 'google-fonts-cache',
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
             },
           },
           {
@@ -47,7 +50,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'photos-cache',
-              expiration: { maxEntries: 50 },
+              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 90 },
             },
           },
           {
@@ -65,7 +68,7 @@ export default defineConfig({
   ],
   server: {
     proxy: { '/api': process.env.BACKEND_URL || 'http://localhost:3000' },
-    hmr: { clientPort: parseInt(process.env.HMR_CLIENT_PORT || '5173') },
+    hmr: { clientPort: parseInt(process.env.HMR_CLIENT_PORT || '5173', 10) },
     watch: { usePolling: !!process.env.BACKEND_URL },
   },
   test: {
