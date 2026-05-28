@@ -1,0 +1,6 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100vh; background: #0a0a09; color: #f4f1ea; font-family: 'Inter Tight', system-ui, sans-serif; }
+#root { min-height: 100vh; }
+button { font-family: inherit; }
+textarea, input { font-family: inherit; }
+@keyframes pulse75 { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
